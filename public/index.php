@@ -49,7 +49,7 @@
 					<a href="color.php" class="group flex flex-col rounded-[1.5rem] border border-orange-100 bg-white/80 p-6 shadow-sm transition hover:border-accent hover:bg-orange-50 focus:outline-none focus:ring-4 focus:ring-orange-100">
 						<span class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Color utility</span>
 						<h2 class="mt-3 text-xl font-semibold text-ink">Color Scheme Finder</h2>
-						<p class="mt-3 flex-1 text-sm leading-6 text-slate-600">Find the closest colors across CSS named web, Tailwind CSS v4, classic Material, Bootstrap 5.3.9, Adobe Spectrum 2 Light, X11, and Open Color palettes using ten color-distance models.</p>
+						<p class="mt-3 flex-1 text-sm leading-6 text-slate-600">Find the closest colors across CSS named web, Tailwind CSS v4, classic Material, Bootstrap 5.3.9, Adobe Spectrum 2 Light, X11, Open Color, and RAL Classic (216 HEX approximations) palettes using ten color-distance models.</p>
 						<span class="mt-6 text-sm font-semibold text-accent">Open color finder &rarr;</span>
 					</a>
 

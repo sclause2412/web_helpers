@@ -124,12 +124,34 @@
 			{ name: 'black', hex: '#000000' },
 			...colorEntriesFromFamilies(OPEN_COLOR_FAMILIES, OPEN_COLOR_SHADES),
 		];
+		// License: not stated by the source. Source: https://usemuro.com/en/ral-to-rgb-hex-converter
+		const RAL_NAMES_MAP = {"1000":["Green beige","Grünbeige"],"1001":["Beige","Beige"],"1002":["Sand yellow","Sandgelb"],"1003":["Signal yellow","Signalgelb"],"1004":["Golden yellow","Goldgelb"],"1005":["Honey yellow","Honiggelb"],"1006":["Maize yellow","Maisgelb"],"1007":["Daffodil yellow","Narzissengelb"],"1011":["Brown beige","Braunbeige"],"1012":["Lemon yellow","Zitronengelb"],"1013":["Oyster white","Perlweiß"],"1014":["Ivory","Elfenbein"],"1015":["Light ivory","Hellelfenbein"],"1016":["Sulfur yellow","Schwefelgelb"],"1017":["Saffron yellow","Safrangelb"],"1018":["Zinc yellow","Zinkgelb"],"1019":["Grey beige","Graubeige"],"1020":["Olive yellow","Olivgelb"],"1021":["Colza yellow","Rapsgelb"],"1023":["Traffic yellow","Verkehrsgelb"],"1024":["Ochre yellow","Ockergelb"],"1026":["Luminous yellow","Leuchtgelb"],"1027":["Curry","Currygelb"],"1028":["Melon yellow","Melonengelb"],"1032":["Broom yellow","Ginstergelb"],"1033":["Dahlia yellow","Dahliengelb"],"1034":["Pastel yellow","Pastellgelb"],"1035":["Pearl beige","Perlbeige"],"1036":["Pearl gold","Perlgold"],"1037":["Sun yellow","Sonnengelb"],"2000":["Yellow orange","Gelborange"],"2001":["Red orange","Rotorange"],"2002":["Vermilion","Blutorange"],"2003":["Pastel orange","Pastellorange"],"2004":["Pure orange","Reinorange"],"2005":["Luminous orange","Leuchtorange"],"2007":["Luminous bright orange","Leuchthellorange"],"2008":["Bright red orange","Hellrotorange"],"2009":["Traffic orange","Verkehrsorange"],"2010":["Signal orange","Signalorange"],"2011":["Deep orange","Tieforange"],"2012":["Salmon orange","Lachsorange"],"2013":["Pearl orange","Perlorange"],"2017":["RAL orange","RAL-Orange"],"3000":["Flame red","Feuerrot"],"3001":["Signal red","Signalrot"],"3002":["Carmine red","Karminrot"],"3003":["Ruby red","Rubinrot"],"3004":["Purple red","Purpurrot"],"3005":["Wine red","Weinrot"],"3007":["Black red","Schwarzrot"],"3009":["Oxide red","Oxidrot"],"3011":["Brown red","Braunrot"],"3012":["Beige red","Beigerot"],"3013":["Tomato red","Tomatenrot"],"3014":["Antique pink","Altrosa"],"3015":["Light pink","Hellrosa"],"3016":["Coral red","Korallenrot"],"3017":["Rose","Rose"],"3018":["Strawberry red","Erdbeerrot"],"3020":["Traffic red","Verkehrsrot"],"3022":["Salmon pink","Lachsrot"],"3024":["Luminous red","Leuchtrot"],"3026":["Luminous bright red","Leuchthellrot"],"3027":["Raspberry red","Himbeerrot"],"3028":["Pure red","Reinrot"],"3031":["Orient red","Orientrot"],"3032":["Pearl ruby red","Perlrubinrot"],"3033":["Pearl pink","Perlrosa"],"4001":["Red lilac","Rotlila"],"4002":["Red violet","Rotviolett"],"4003":["Heather violet","Erikaviolett"],"4004":["Claret violet","Bordeauxviolett"],"4005":["Blue lilac","Blaulila"],"4006":["Traffic purple","Verkehrsviolett"],"4007":["Purple violet","Purpurviolett"],"4008":["Signal violet","Signalviolett"],"4009":["Pastel violet","Pastellviolett"],"4010":["Telemagenta","Telemagenta"],"4011":["Pearl violet","Perlviolett"],"4012":["Pearl blackberry","Perlbrombeer"],"5000":["Violet blue","Violettblau"],"5001":["Green blue","Grünblau"],"5002":["Ultramarine blue","Ultramarinblau"],"5003":["Sapphire blue","Saphirblau"],"5004":["Black blue","Schwarzblau"],"5005":["Signal blue","Signalblau"],"5007":["Brillant blue","Brillantblau"],"5008":["Grey blue","Graublau"],"5009":["Azure blue","Azurblau"],"5010":["Gentian blue","Enzianblau"],"5011":["Steel blue","Stahlblau"],"5012":["Light blue","Lichtblau"],"5013":["Cobalt blue","Kobaltblau"],"5014":["Pigeon blue","Taubenblau"],"5015":["Sky blue","Himmelblau"],"5017":["Traffic blue","Verkehrsblau"],"5018":["Turquoise blue","Türkisblau"],"5019":["Capri blue","Capriblau"],"5020":["Ocean blue","Ozeanblau"],"5021":["Water blue","Wasserblau"],"5022":["Night blue","Nachtblau"],"5023":["Distant blue","Fernblau"],"5024":["Pastel blue","Pastellblau"],"5025":["Pearl gentian blue","Perlenzian"],"5026":["Pearl night blue","Perlnachtblau"],"6000":["Patina green","Patinagrün"],"6001":["Emerald green","Smaragdgrün"],"6002":["Leaf green","Laubgrün"],"6003":["Olive green","Olivgrün"],"6004":["Blue green","Blaugrün"],"6005":["Moss green","Moosgrün"],"6006":["Grey olive","Grauoliv"],"6007":["Bottle green","Flaschengrün"],"6008":["Brown green","Braungrün"],"6009":["Fir green","Tannengrün"],"6010":["Grass green","Grasgrün"],"6011":["Reseda green","Resedagrün"],"6012":["Black green","Schwarzgrün"],"6013":["Reed green","Schilfgrün"],"6014":["Yellow olive","Gelboliv"],"6015":["Black olive","Schwarzoliv"],"6016":["Turquoise green","Türkisgrün"],"6017":["May green","Maigrün"],"6018":["Yellow green","Gelbgrün"],"6019":["Pastel green","Weißgrün"],"6020":["Chrome green","Chromoxidgrün"],"6021":["Pale green","Blassgrün"],"6022":["Olive drab","Braunoliv"],"6024":["Traffic green","Verkehrsgrün"],"6025":["Fern green","Farngrün"],"6026":["Opal green","Opalgrün"],"6027":["Light green","Lichtgrün"],"6028":["Pine green","Kieferngrün"],"6029":["Mint green","Minzgrün"],"6032":["Signal green","Signalgrün"],"6033":["Mint turquoise","Minttürkis"],"6034":["Pastel turquoise","Pastelltürkis"],"6035":["Pearl green","Perlgrün"],"6036":["Pearl opal green","Perlopalgrün"],"6037":["Pure green","Reingrün"],"6038":["Luminous green","Leuchtgrün"],"6039":["Fibrous green","Fasergrün"],"7000":["Squirrel grey","Fehgrau"],"7001":["Silver grey","Silbergrau"],"7002":["Olive grey","Olivgrau"],"7003":["Moss grey","Moosgrau"],"7004":["Signal grey","Signalgrau"],"7005":["Mouse grey","Mausgrau"],"7006":["Beige grey","Beigegrau"],"7008":["Khaki grey","Khakigrau"],"7009":["Green grey","Grüngrau"],"7010":["Tarpaulin grey","Zeltgrau"],"7011":["Iron grey","Eisengrau"],"7012":["Basalt grey","Basaltgrau"],"7013":["Brown grey","Braungrau"],"7015":["Slate grey","Schiefergrau"],"7016":["Anthracite grey","Anthrazitgrau"],"7021":["Black grey","Schwarzgrau"],"7022":["Umbra grey","Umbragrau"],"7023":["Concrete grey","Betongrau"],"7024":["Graphite grey","Graphitgrau"],"7026":["Granite grey","Granitgrau"],"7030":["Stone grey","Steingrau"],"7031":["Blue grey","Blaugrau"],"7032":["Pebble grey","Kieselgrau"],"7033":["Cement grey","Zementgrau"],"7034":["Yellow grey","Gelbgrau"],"7035":["Light grey","Lichtgrau"],"7036":["Platinum grey","Platingrau"],"7037":["Dusty grey","Staubgrau"],"7038":["Agate grey","Achatgrau"],"7039":["Quartz grey","Quarzgrau"],"7040":["Window grey","Fenstergrau"],"7042":["Traffic grey A","Verkehrsgrau A"],"7043":["Traffic grey B","Verkehrsgrau B"],"7044":["Silk grey","Seidengrau"],"7045":["Telegrey 1","Telegrau 1"],"7046":["Telegrey 2","Telegrau 2"],"7047":["Telegrey 4","Telegrau 4"],"7048":["Pearl mouse grey","Perlmausgrau"],"8000":["Green brown","Grünbraun"],"8001":["Ochre brown","Ockerbraun"],"8002":["Signal brown","Signalbraun"],"8003":["Clay brown","Lehmbraun"],"8004":["Copper brown","Kupferbraun"],"8007":["Fawn brown","Rehbraun"],"8008":["Olive brown","Olivbraun"],"8011":["Nut brown","Nußbraun"],"8012":["Red brown","Rotbraun"],"8014":["Sepia brown","Sepiabraun"],"8015":["Chestnut brown","Kastanienbraun"],"8016":["Mahogany brown","Mahagonibraun"],"8017":["Chocolate brown","Schokoladenbraun"],"8019":["Grey brown","Graubraun"],"8022":["Black brown","Schwarzbraun"],"8023":["Orange brown","Orangebraun"],"8024":["Beige brown","Beigebraun"],"8025":["Pale brown","Blassbraun"],"8028":["Terra brown","Terrabraun"],"8029":["Pearl copper","Perlkupfer"],"9001":["Cream","Cremeweiß"],"9002":["Grey white","Grauweiß"],"9003":["Signal white","Signalweiß"],"9004":["Signal black","Signalschwarz"],"9005":["Jet black","Tiefschwarz"],"9006":["White aluminium","Weißaluminium"],"9007":["Grey aluminium","Graualuminium"],"9010":["Pure white","Reinweiß"],"9011":["Graphite black","Graphitschwarz"],"9012":["Cleanroom white","Cleanroom White"],"9016":["Traffic white","Verkehrsweiß"],"9017":["Traffic black","Verkehrsschwarz"],"9018":["Papyrus white","Papyrusweiß"],"9022":["Pearl light grey","Perlhellgrau"],"9023":["Pearl dark grey","Perldunkelgrau"]};
+		const RAW_RAL_COLORS = `
+			1000:#CDBA88 1001:#D0B084 1002:#D2AA6D 1003:#F9A900 1004:#E49E00 1005:#CB8F00 1006:#E19000 1007:#E88C00 1011:#AF8050 1012:#DDAF28 1013:#E3D9C7 1014:#DDC49B 1015:#E6D2B5 1016:#F1DD39 1017:#F6A951 1018:#FACA31 1019:#A48F7A 1020:#A08F65 1021:#F6B600 1023:#F7B500 1024:#BA8F4C 1026:#FFFF00 1027:#A77F0F 1028:#FF9C00 1032:#E2A300 1033:#F99A1D 1034:#EB9C52 1035:#8F8370 1036:#806440 1037:#F09200
+			2000:#DA6E00 2001:#BA481C 2002:#BF3922 2003:#F67829 2004:#E25304 2005:#FF4D08 2007:#FFB200 2008:#EC6B22 2009:#DE5308 2010:#D05D29 2011:#E26E0F 2012:#D5654E 2013:#923E25 2017:#FC5500
+			3000:#A72920 3001:#9B2423 3002:#9B2321 3003:#861A22 3004:#6B1C23 3005:#59191F 3007:#3E2022 3009:#6D342D 3011:#782423 3012:#C5856D 3013:#972E25 3014:#CB7375 3015:#D8A0A6 3016:#A63D30 3017:#CA555D 3018:#C63F4A 3020:#BB1F11 3022:#CF6955 3024:#FF2D21 3026:#FF2A1C 3027:#AB273C 3028:#CC2C24 3031:#A63437 3032:#701D24 3033:#A53A2E
+			4001:#816183 4002:#8D3C4B 4003:#C4618C 4004:#651E38 4005:#76689A 4006:#903373 4007:#47243C 4008:#844C82 4009:#9D8692 4010:#BB4077 4011:#6E6387 4012:#6A6B7F
+			5000:#304F6E 5001:#0E4C64 5002:#00387A 5003:#1F3855 5004:#191E28 5005:#005387 5007:#376B8C 5008:#2B3A44 5009:#215F78 5010:#004F7C 5011:#1A2B3C 5012:#0089B6 5013:#193153 5014:#637D96 5015:#007CAF 5017:#005B8C 5018:#048B8C 5019:#005E83 5020:#00414B 5021:#007577 5022:#222D5A 5023:#41698C 5024:#6093AC 5025:#20697C 5026:#0F3052
+			6000:#3C7460 6001:#366735 6002:#325928 6003:#50533C 6004:#024442 6005:#114232 6006:#3C392E 6007:#2C3222 6008:#36342A 6009:#27352A 6010:#4D6F39 6011:#6B7C59 6012:#2F3D3A 6013:#7C765A 6014:#474135 6015:#3D3D36 6016:#00694C 6017:#587F40 6018:#60993B 6019:#B9CEAC 6020:#37422F 6021:#8A9977 6022:#3A3327 6024:#008351 6025:#5E6E3B 6026:#005F4E 6027:#7EBAB5 6028:#315442 6029:#006F3D 6032:#237F52 6033:#45877F 6034:#7AADAC 6035:#194D25 6036:#04574B 6037:#008B29 6038:#00B51B 6039:#B3C43E
+			7000:#7A888E 7001:#8C979C 7002:#817863 7003:#797669 7004:#9A9B9B 7005:#6B6E6B 7006:#766A5E 7008:#745F3D 7009:#5D6058 7010:#585C56 7011:#52595D 7012:#575D5E 7013:#575044 7015:#4F5358 7016:#383E42 7021:#2F3234 7022:#4C4A44 7023:#808076 7024:#45494E 7026:#374345 7030:#928E85 7031:#5B686D 7032:#B5B0A1 7033:#7F8274 7034:#92886F 7035:#C5C7C4 7036:#979392 7037:#7A7B7A 7038:#B0B0A9 7039:#6B665E 7040:#989EA1 7042:#8E9291 7043:#4F5250 7044:#B7B3A8 7045:#8D9295 7046:#7E868A 7047:#C8C8C7 7048:#817B73
+			8000:#89693F 8001:#9D622B 8002:#794D3E 8003:#7E4B27 8004:#8D4931 8007:#70462B 8008:#724A25 8011:#5A3827 8012:#66332B 8014:#4A3526 8015:#5E2F26 8016:#4C2B20 8017:#442F29 8019:#3D3635 8022:#1A1719 8023:#A45729 8024:#795038 8025:#755847 8028:#513A2A 8029:#7F4031
+			9001:#E9E0D2 9002:#D6D5CB 9003:#ECECE7 9004:#2B2B2C 9005:#0E0E10 9006:#A1A1A0 9007:#868581 9010:#F1EDE1 9011:#27292B 9012:#F8F2E1 9016:#F1F1EA 9017:#29292A 9018:#C8CBC4 9022:#858583 9023:#787B7A
+		`.trim().split(/\s+/).map((entry) => {
+			const [code, hex] = entry.split(':');
+			const names = RAL_NAMES_MAP[code];
+			return { 
+				name: `RAL ${code}`, 
+				...(names && { description: `${names[0]} / ${names[1]}` }),
+				hex 
+			};
+		});
 		window.EXTRA_COLOR_SCHEMES = {
 			material: RAW_MATERIAL_COLORS,
 			bootstrap: RAW_BOOTSTRAP_COLORS,
 			spectrum: RAW_SPECTRUM_COLORS,
 			x11: window.RAW_X11_COLORS,
 			opencolor: RAW_OPEN_COLOR_COLORS,
+			ral: RAW_RAL_COLORS,
 		};
 
 		tailwind.config = {
@@ -412,6 +434,7 @@
 
 						return {
 							name: entry.name,
+							...(entry.description && { description: entry.description }),
 							hex: this.toHex6(rgba.r, rgba.g, rgba.b),
 							rgb: { r: rgba.r, g: rgba.g, b: rgba.b },
 							hsl,
@@ -1076,6 +1099,7 @@
 								<option value="spectrum">Adobe Spectrum 2 (Light)</option>
 								<option value="x11">X11 Colors</option>
 								<option value="opencolor">Open Color (v1.9.1)</option>
+								<option value="ral">RAL Classic (216 HEX approximations)</option>
 							</select>
 						</label>
 						<p class="mt-3 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Colors indexed</p>
@@ -1116,8 +1140,13 @@
 					Uses <a href="https://github.com/yeun/open-color" class="font-medium text-accent underline">Open Color v1.9.1</a>.
 				</p>
 
+				<p x-show="colorScheme === 'ral'" x-cloak class="mt-4 text-sm leading-6 text-slate-600">
+					Uses all 216 code/HEX conversions from <a href="https://usemuro.com/de/ral-to-rgb-hex-converter" class="font-medium text-accent underline">Muro</a>.
+					These are screen approximations, published tables can differ, and fluorescent shades cannot be represented faithfully; verify critical matches against physical samples.
+				</p>
+
 				<p class="mt-4 text-xs leading-5 text-slate-500">
-					Pantone Solid Coated and RAL Classic are omitted because an official public RGB/HEX dataset could not be verified; no third-party approximations are used.
+					Pantone Solid Coated remains omitted because an official public RGB/HEX dataset could not be verified; no third-party approximation is used.
 				</p>
 
 				<div class="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -1220,6 +1249,9 @@
 											<span class="h-7 shrink-0 rounded-lg border border-slate-200" :class="showCombinedSwatch ? 'w-14' : 'w-7'" :style="resultSwatchStyle(row.hex)" aria-hidden="true"></span>
 											<div class="min-w-0 flex-1">
 												<p class="truncate text-sm font-semibold text-slate-800" x-text="row.name"></p>
+												<template x-if="!!row.description">
+													<p class="text-xs text-slate-400" x-text="row.description"></p>
+												</template>
 												<p class="text-xs text-slate-500" x-text="row.hex"></p>
 											</div>
 											<span class="text-xs font-semibold text-slate-500" x-text="distanceLabel(row.distance)"></span>
