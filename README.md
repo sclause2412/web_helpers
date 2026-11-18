@@ -6,7 +6,7 @@ The projects in this repository are AI-generated, with more to come.
 
 ## Helpers
 
-- **[Color Scheme Finder](public/color.php)** — Find the closest colors across CSS named web, Tailwind CSS v4, classic Material, Bootstrap 5.3.9, Adobe Spectrum 2 Light, X11, Open Color, and RAL Classic (216 HEX approximations) palettes, using ten color-distance models.
+- **[Color Scheme Finder](public/color.php)** — Find the closest colors across nine color palettes, using ten color-distance models.
 - **[SVG Path Optimizer](public/svg.php)** — Remove unnecessary separators from SVG path data, optionally round numeric values, and preview or copy the result.
 
 ## Usage
