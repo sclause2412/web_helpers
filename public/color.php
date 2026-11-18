@@ -224,12 +224,45 @@
 				resultsRGB: [],
 				resultsHSL: [],
 				resultsLAB: [],
+				resultsCIEDE2000: [],
+				resultsOKLab: [],
+				resultsCAM16UCS: [],
+				resultsDIN99o: [],
+				resultsIPT: [],
+				resultsJzAzBz: [],
+				resultsICtCp: [],
 				indexedColors: [],
+				selectedMethods: ['oklab', 'ciede2000', 'rgb'],
+				methodOptions: [
+					{ id: 'rgb', label: 'RGB Delta', resultsKey: 'resultsRGB' },
+					{ id: 'hsl', label: 'HSL Delta', resultsKey: 'resultsHSL' },
+					{ id: 'lab', label: 'LAB Delta', resultsKey: 'resultsLAB' },
+					{ id: 'ciede2000', label: 'CIEDE2000 Delta', resultsKey: 'resultsCIEDE2000' },
+					{ id: 'oklab', label: 'OKLab Delta', resultsKey: 'resultsOKLab' },
+					{ id: 'cam16-ucs', label: 'CAM16-UCS Delta', resultsKey: 'resultsCAM16UCS' },
+					{ id: 'din99o', label: 'DIN99o Delta', resultsKey: 'resultsDIN99o' },
+					{ id: 'ipt', label: 'IPT Delta (x100)', resultsKey: 'resultsIPT' },
+					{ id: 'jzazbz', label: 'JzAzBz Delta (x100)', resultsKey: 'resultsJzAzBz' },
+					{ id: 'ictcp', label: 'ICtCp Delta EITP', resultsKey: 'resultsICtCp' },
+				],
 
 				init() {
 					this.updateColorScheme();
 					this.$watch('hexInput', () => this.calculate());
 					this.$watch('colorScheme', () => this.updateColorScheme());
+				},
+
+				methodDefinition(methodId) {
+					const method = this.methodOptions.find((option) => option.id === methodId);
+					if (!method) {
+						throw new Error(`Unknown color distance method: ${methodId}`);
+					}
+
+					return method;
+				},
+
+				resultsFor(methodId) {
+					return this[this.methodDefinition(methodId).resultsKey];
 				},
 
 				updateColorScheme() {
@@ -242,6 +275,8 @@
 
 						const hsl = this.rgbToHsl(rgba.r, rgba.g, rgba.b);
 						const lab = this.rgbToLab(rgba.r, rgba.g, rgba.b);
+						const oklab = this.rgbToOKLab(rgba.r, rgba.g, rgba.b);
+						const xyz = this.rgbToXYZ(rgba.r, rgba.g, rgba.b);
 
 						return {
 							name: entry.name,
@@ -249,6 +284,12 @@
 							rgb: { r: rgba.r, g: rgba.g, b: rgba.b },
 							hsl,
 							lab,
+							oklab,
+							cam16ucs: this.xyzToCAM16UCS(xyz),
+							din99o: this.labToDIN99o(lab),
+							ipt: this.xyzToIPT(xyz),
+							jzazbz: this.xyzToJzAzBz(xyz),
+							ictcp: this.xyzToICtCp(xyz),
 						};
 					});
 
@@ -264,6 +305,13 @@
 						this.resultsRGB = [];
 						this.resultsHSL = [];
 						this.resultsLAB = [];
+						this.resultsCIEDE2000 = [];
+						this.resultsOKLab = [];
+						this.resultsCAM16UCS = [];
+						this.resultsDIN99o = [];
+						this.resultsIPT = [];
+						this.resultsJzAzBz = [];
+						this.resultsICtCp = [];
 						this.message = 'Enter a valid hex value (#RGB, #RRGGBB, #RGBA, #RRGGBBAA).';
 						return;
 					}
@@ -272,11 +320,24 @@
 					const normalizedHexAlpha = this.toHex8(parsed.r, parsed.g, parsed.b, parsed.a);
 					const hsl = this.rgbToHsl(parsed.r, parsed.g, parsed.b);
 					const lab = this.rgbToLab(parsed.r, parsed.g, parsed.b);
+					const oklab = this.rgbToOKLab(parsed.r, parsed.g, parsed.b);
+					const xyz = this.rgbToXYZ(parsed.r, parsed.g, parsed.b);
+					const cam16ucs = this.xyzToCAM16UCS(xyz);
+					const din99o = this.labToDIN99o(lab);
+					const ipt = this.xyzToIPT(xyz);
+					const jzazbz = this.xyzToJzAzBz(xyz);
+					const ictcp = this.xyzToICtCp(xyz);
 
 					this.parsed = {
 						rgb: { r: parsed.r, g: parsed.g, b: parsed.b },
 						hsl,
 						lab,
+						oklab,
+						cam16ucs,
+						din99o,
+						ipt,
+						jzazbz,
+						ictcp,
 						normalizedHex,
 						normalizedHexAlpha,
 						alpha: parsed.a,
@@ -300,9 +361,51 @@
 						distance: this.labDistance(lab, candidate.lab),
 					}));
 
+					const ciede2000Rows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.ciede2000Distance(lab, candidate.lab),
+					}));
+
+					const oklabRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.oklabDistance(oklab, candidate.oklab),
+					}));
+
+					const cam16ucsRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.euclideanDistance(cam16ucs, candidate.cam16ucs),
+					}));
+
+					const din99oRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.euclideanDistance(din99o, candidate.din99o),
+					}));
+
+					const iptRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.euclideanDistance(ipt, candidate.ipt, 100),
+					}));
+
+					const jzazbzRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.euclideanDistance(jzazbz, candidate.jzazbz, 100),
+					}));
+
+					const ictcpRows = this.indexedColors.map((candidate) => ({
+						...candidate,
+						distance: this.ictcpDistance(ictcp, candidate.ictcp),
+					}));
+
 					this.resultsRGB = this.selectTopWithTies(rgbRows, 10);
 					this.resultsHSL = this.selectTopWithTies(hslRows, 10);
 					this.resultsLAB = this.selectTopWithTies(labRows, 10);
+					this.resultsCIEDE2000 = this.selectTopWithTies(ciede2000Rows, 10);
+					this.resultsOKLab = this.selectTopWithTies(oklabRows, 10);
+					this.resultsCAM16UCS = this.selectTopWithTies(cam16ucsRows, 10);
+					this.resultsDIN99o = this.selectTopWithTies(din99oRows, 10);
+					this.resultsIPT = this.selectTopWithTies(iptRows, 10);
+					this.resultsJzAzBz = this.selectTopWithTies(jzazbzRows, 10);
+					this.resultsICtCp = this.selectTopWithTies(ictcpRows, 10);
 				},
 
 				parseHexColor(inputValue) {
@@ -390,6 +493,103 @@
 					return (dl + da + db) / 3;
 				},
 
+				euclideanDistance(source, target, scale = 1) {
+					return scale * Math.hypot(
+						source.x - target.x,
+						source.y - target.y,
+						source.z - target.z
+					);
+				},
+
+				ictcpDistance(source, target) {
+					const di = source.x - target.x;
+					const dct = (source.y - target.y) / 2;
+					const dcp = source.z - target.z;
+					return 720 * Math.hypot(di, dct, dcp);
+				},
+
+				oklabDistance(source, target) {
+					const dl = source.l - target.l;
+					const da = source.a - target.a;
+					const db = source.b - target.b;
+					return 100 * Math.hypot(dl, da, db);
+				},
+
+				ciede2000Distance(source, target) {
+					const degreesToRadians = Math.PI / 180;
+					const radiansToDegrees = 180 / Math.PI;
+					const chroma1 = Math.hypot(source.a, source.b);
+					const chroma2 = Math.hypot(target.a, target.b);
+					const meanChroma = (chroma1 + chroma2) / 2;
+					const meanChroma7 = Math.pow(meanChroma, 7);
+					const twentyFive7 = Math.pow(25, 7);
+					const g = 0.5 * (1 - Math.sqrt(meanChroma7 / (meanChroma7 + twentyFive7)));
+					const adjustedA1 = (1 + g) * source.a;
+					const adjustedA2 = (1 + g) * target.a;
+					const adjustedChroma1 = Math.hypot(adjustedA1, source.b);
+					const adjustedChroma2 = Math.hypot(adjustedA2, target.b);
+					const hue1 = (Math.atan2(source.b, adjustedA1) * radiansToDegrees + 360) % 360;
+					const hue2 = (Math.atan2(target.b, adjustedA2) * radiansToDegrees + 360) % 360;
+					const deltaLightness = target.l - source.l;
+					const deltaChroma = adjustedChroma2 - adjustedChroma1;
+					const hueDifference = hue2 - hue1;
+					let deltaHueAngle = 0;
+
+					if (adjustedChroma1 * adjustedChroma2 !== 0) {
+						if (Math.abs(hueDifference) <= 180) {
+							deltaHueAngle = hueDifference;
+						} else if (hueDifference > 180) {
+							deltaHueAngle = hueDifference - 360;
+						} else {
+							deltaHueAngle = hueDifference + 360;
+						}
+					}
+
+					const deltaHue = 2 * Math.sqrt(adjustedChroma1 * adjustedChroma2)
+						* Math.sin((deltaHueAngle / 2) * degreesToRadians);
+					const meanLightness = (source.l + target.l) / 2;
+					const meanAdjustedChroma = (adjustedChroma1 + adjustedChroma2) / 2;
+					let meanHue = hue1 + hue2;
+
+					if (adjustedChroma1 * adjustedChroma2 === 0) {
+						meanHue = hue1 + hue2;
+					} else if (Math.abs(hueDifference) <= 180) {
+						meanHue /= 2;
+					} else if (meanHue < 360) {
+						meanHue = (meanHue + 360) / 2;
+					} else {
+						meanHue = (meanHue - 360) / 2;
+					}
+
+					const meanHueRadians = meanHue * degreesToRadians;
+					const t = 1
+						- 0.17 * Math.cos(meanHueRadians - 30 * degreesToRadians)
+						+ 0.24 * Math.cos(2 * meanHueRadians)
+						+ 0.32 * Math.cos(3 * meanHueRadians + 6 * degreesToRadians)
+						- 0.20 * Math.cos(4 * meanHueRadians - 63 * degreesToRadians);
+					const deltaTheta = 30 * Math.exp(-Math.pow((meanHue - 275) / 25, 2));
+					const meanChroma7Adjusted = Math.pow(meanAdjustedChroma, 7);
+					const rc = 2 * Math.sqrt(
+						meanChroma7Adjusted / (meanChroma7Adjusted + twentyFive7)
+					);
+					const lightnessOffset = meanLightness - 50;
+					const sl = 1 + (0.015 * Math.pow(lightnessOffset, 2))
+						/ Math.sqrt(20 + Math.pow(lightnessOffset, 2));
+					const sc = 1 + 0.045 * meanAdjustedChroma;
+					const sh = 1 + 0.015 * meanAdjustedChroma * t;
+					const rt = -Math.sin(2 * deltaTheta * degreesToRadians) * rc;
+					const lightnessTerm = deltaLightness / sl;
+					const chromaTerm = deltaChroma / sc;
+					const hueTerm = deltaHue / sh;
+
+					return Math.sqrt(
+						Math.pow(lightnessTerm, 2)
+						+ Math.pow(chromaTerm, 2)
+						+ Math.pow(hueTerm, 2)
+						+ rt * chromaTerm * hueTerm
+					);
+				},
+
 				rgbToHsl(r, g, b) {
 					const rn = r / 255;
 					const gn = g / 255;
@@ -453,6 +653,209 @@
 						l: 116 * fy - 16,
 						a: 500 * (fx - fy),
 						b: 200 * (fy - fz),
+					};
+				},
+
+				rgbToXYZ(r, g, b) {
+					const linear = [r, g, b].map((value) => {
+						const channel = value / 255;
+						return channel <= 0.04045
+							? channel / 12.92
+							: Math.pow((channel + 0.055) / 1.055, 2.4);
+					});
+
+					return {
+						x: linear[0] * 0.4124564 + linear[1] * 0.3575761 + linear[2] * 0.1804375,
+						y: linear[0] * 0.2126729 + linear[1] * 0.7151522 + linear[2] * 0.072175,
+						z: linear[0] * 0.0193339 + linear[1] * 0.119192 + linear[2] * 0.9503041,
+					};
+				},
+
+				multiplyMatrixVector(matrix, vector) {
+					return matrix.map((row) => row.reduce((sum, value, index) => sum + value * vector[index], 0));
+				},
+
+				signedPower(value, exponent) {
+					return Math.sign(value) * Math.pow(Math.abs(value), exponent);
+				},
+
+				labToDIN99o(lab) {
+					const angle = 26 * Math.PI / 180;
+					const e = lab.a * Math.cos(angle) + lab.b * Math.sin(angle);
+					const f = 0.83 * (lab.b * Math.cos(angle) - lab.a * Math.sin(angle));
+					const chroma = Math.hypot(e, f);
+					const compressedChroma = Math.log1p(0.075 * chroma) / 0.0435;
+					const hue = Math.atan2(f, e) + angle;
+
+					return {
+						x: (100 / Math.log(1.39)) * Math.log1p(0.0039 * lab.l),
+						y: compressedChroma * Math.cos(hue),
+						z: compressedChroma * Math.sin(hue),
+					};
+				},
+
+				xyzToIPT(xyz) {
+					const xyzToLms = [
+						[0.4002, 0.7075, -0.0807],
+						[-0.228, 1.15, 0.0612],
+						[0, 0, 0.9184],
+					];
+					const lmsToIpt = [
+						[0.4, 0.4, 0.2],
+						[4.455, -4.851, 0.396],
+						[0.8056, 0.3572, -1.1628],
+					];
+					const lms = this.multiplyMatrixVector(xyzToLms, [xyz.x, xyz.y, xyz.z]);
+					const ipt = this.multiplyMatrixVector(lmsToIpt, lms.map((value) => this.signedPower(value, 0.43)));
+
+					return { x: ipt[0], y: ipt[1], z: ipt[2] };
+				},
+
+				xyzToCAM16UCS(xyz) {
+					const cat16 = [
+						[0.401288, 0.650173, -0.051461],
+						[-0.250268, 1.204414, 0.045854],
+						[-0.002079, 0.048952, 0.953127],
+					];
+					const white = [95.047, 100, 108.883];
+					const adaptingLuminance = (64 / Math.PI) * 0.2;
+					const backgroundLuminance = 20;
+					const surroundF = 1;
+					const surroundC = 0.69;
+					const surroundNc = 1;
+					const whiteCone = this.multiplyMatrixVector(cat16, white);
+					const degreeOfAdaptation = Math.max(0, Math.min(
+						surroundF * (1 - (1 / 3.6) * Math.exp((-adaptingLuminance - 42) / 92)),
+						1
+					));
+					const adaptation = whiteCone.map((channel) =>
+						(1 - degreeOfAdaptation) + degreeOfAdaptation * 100 / channel
+					);
+					const k = 1 / (5 * adaptingLuminance + 1);
+					const k4 = Math.pow(k, 4);
+					const fl = k4 * adaptingLuminance
+						+ 0.1 * Math.pow(1 - k4, 2) * Math.cbrt(5 * adaptingLuminance);
+					const n = backgroundLuminance / 100;
+					const zFactor = 1.48 + Math.sqrt(n);
+					const nbb = 0.725 * Math.pow(n, -0.2);
+					const adaptResponse = (channel) => {
+						const compressed = Math.pow(fl * Math.abs(channel) / 100, 0.42);
+						return Math.sign(channel) * 400 * compressed / (compressed + 27.13);
+					};
+					const adaptedWhite = whiteCone.map((channel, index) =>
+						adaptResponse(channel * adaptation[index])
+					);
+					const achromaticWhite = nbb * (
+						2 * adaptedWhite[0] + adaptedWhite[1] + 0.05 * adaptedWhite[2]
+					);
+					const cone = this.multiplyMatrixVector(cat16, [xyz.x * 100, xyz.y * 100, xyz.z * 100])
+						.map((channel, index) => channel * adaptation[index]);
+					const adapted = cone.map(adaptResponse);
+					const a = adapted[0] + (-12 * adapted[1] + adapted[2]) / 11;
+					const b = (adapted[0] + adapted[1] - 2 * adapted[2]) / 9;
+					const hue = Math.atan2(b, a);
+					const eccentricity = 0.25 * (Math.cos(hue + 2) + 3.8);
+					const t = (50000 / 13) * surroundNc * nbb * eccentricity * Math.hypot(a, b)
+						/ (adapted[0] + adapted[1] + 1.05 * adapted[2] + 0.305);
+					const alpha = Math.pow(t, 0.9) * Math.pow(1.64 - Math.pow(0.29, n), 0.73);
+					const achromatic = nbb * (2 * adapted[0] + adapted[1] + 0.05 * adapted[2]);
+					const lightness = 100 * Math.pow(achromatic / achromaticWhite, surroundC * zFactor);
+					const chroma = alpha * Math.sqrt(lightness / 100);
+					const colorfulness = chroma * Math.pow(fl, 0.25);
+					const jPrime = (1 + 100 * 0.007) * lightness / (1 + 0.007 * lightness);
+					const mPrime = Math.log1p(0.0228 * colorfulness) / 0.0228;
+
+					return {
+						x: jPrime,
+						y: mPrime * Math.cos(hue),
+						z: mPrime * Math.sin(hue),
+					};
+				},
+
+				xyzToJzAzBz(xyz) {
+					const xyzToLms = [
+						[0.41478972, 0.579999, 0.014648],
+						[-0.20151, 1.120649, 0.0531008],
+						[-0.0166008, 0.2648, 0.6684799],
+					];
+					const b = 1.15;
+					const g = 0.66;
+					const absoluteX = xyz.x * 203;
+					const absoluteY = xyz.y * 203;
+					const absoluteZ = xyz.z * 203;
+					const modifiedX = b * absoluteX - (b - 1) * absoluteZ;
+					const modifiedY = g * absoluteY - (g - 1) * absoluteX;
+					const lms = this.multiplyMatrixVector(xyzToLms, [modifiedX, modifiedY, absoluteZ]);
+					const n = 2610 / 16384;
+					const c1 = 3424 / 4096;
+					const c2 = 2413 / 128;
+					const c3 = 2392 / 128;
+					const p = (1.7 * 2523) / 32;
+					const pq = (value) => {
+						const powered = Math.pow(value / 10000, n);
+						return Math.pow((c1 + c2 * powered) / (1 + c3 * powered), p);
+					};
+					const [iz, az, bz] = this.multiplyMatrixVector(
+						[
+							[0.5, 0.5, 0],
+							[3.524, -4.066708, 0.542708],
+							[0.199076, 1.096799, -1.295875],
+						],
+						lms.map(pq)
+					);
+					const d = -0.56;
+					const d0 = 1.6295499532821566e-11;
+					const jz = ((1 + d) * iz) / (1 + d * iz) - d0;
+
+					return { x: jz, y: az, z: bz };
+				},
+
+				xyzToICtCp(xyz) {
+					const xyzToLms = [
+						[0.3592832590121217, 0.6976051147779502, -0.035891593232029],
+						[-0.1920808463704993, 1.1004767970374321, 0.0753748658519118],
+						[0.0070797844607479, 0.0748396662186362, 0.8433265453898765],
+					];
+					const lms = this.multiplyMatrixVector(
+						xyzToLms,
+						[xyz.x * 203, xyz.y * 203, xyz.z * 203]
+					);
+					const m1 = 2610 / 16384;
+					const m2 = 2523 / 32;
+					const c1 = 3424 / 4096;
+					const c2 = 2413 / 128;
+					const c3 = 2392 / 128;
+					const pq = (value) => {
+						const powered = Math.pow(value / 10000, m1);
+						return Math.pow((c1 + c2 * powered) / (1 + c3 * powered), m2);
+					};
+					const [l, m, s] = lms.map(pq);
+
+					return {
+						x: (l + m) / 2,
+						y: (6610 * l - 13613 * m + 7003 * s) / 4096,
+						z: (17933 * l - 17390 * m - 543 * s) / 4096,
+					};
+				},
+
+				rgbToOKLab(r, g, b) {
+					const linear = [r, g, b].map((value) => {
+						const channel = value / 255;
+						return channel <= 0.04045
+							? channel / 12.92
+							: Math.pow((channel + 0.055) / 1.055, 2.4);
+					});
+					const red = linear[0];
+					const green = linear[1];
+					const blue = linear[2];
+					const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+					const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+					const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+
+					return {
+						l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+						a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+						b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
 					};
 				},
 
@@ -523,7 +926,7 @@
 						<p class="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Client-side color utility</p>
 						<h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Find nearest web or Tailwind colors from a hex value</h1>
 						<p class="mt-4 text-sm leading-6 text-slate-600 sm:text-base">
-							Choose a color scheme, then enter any hex color to compare nearest matches using three distance models: RGB, HSL, and LAB.
+							Choose a color scheme, then enter any hex color to compare nearest matches using ten distance models: RGB, HSL, LAB, CIEDE2000, OKLab, CAM16-UCS, DIN99o, IPT, JzAzBz, and ICtCp.
 						</p>
 					</div>
 
@@ -614,10 +1017,10 @@
 					<div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
 						<div>
 							<h2 class="text-lg font-semibold text-slate-800">Nearest color candidates</h2>
-							<p class="text-sm text-slate-600">Top 10 per method with tie expansion at the cutoff distance.</p>
+							<p class="text-sm text-slate-600">Choose a distance model for each column. Top 10 matches with ties included.</p>
+							<p class="mt-1 text-xs leading-5 text-slate-500">CAM16-UCS uses average sRGB viewing conditions. JzAzBz and ICtCp assume a 203 cd/m² reference white; IPT and JzAzBz distances are scaled x100, and ICtCp uses Delta E ITP.</p>
 						</div>
 						<div class="flex items-center gap-4">
-							<p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Methods: RGB | HSL | LAB</p>
 							<label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
 								<input
 									type="checkbox"
@@ -629,66 +1032,39 @@
 						</div>
 					</div>
 
-					<div class="grid gap-4 lg:grid-cols-3">
-						<article class="rounded-2xl border border-orange-100 bg-white p-4">
-							<div class="mb-3 flex items-center justify-between gap-2">
-								<h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">RGB Delta</h3>
-								<span class="text-xs font-medium text-slate-500" x-text="`${resultsRGB.length} rows`"></span>
-							</div>
-							<ul class="grid gap-2">
-								<template x-for="row in resultsRGB" :key="`rgb-${row.name}`">
-									<li class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2">
-										<span class="h-7 shrink-0 rounded-lg border border-slate-200" :class="showCombinedSwatch ? 'w-14' : 'w-7'" :style="resultSwatchStyle(row.hex)" aria-hidden="true"></span>
-										<div class="min-w-0 flex-1">
-											<p class="truncate text-sm font-semibold text-slate-800" x-text="row.name"></p>
-											<p class="text-xs text-slate-500" x-text="row.hex"></p>
-										</div>
-										<span class="text-xs font-semibold text-slate-500" x-text="distanceLabel(row.distance)"></span>
-									</li>
-								</template>
-							</ul>
-							<p x-show="!hasValidInput" class="pt-2 text-sm text-slate-500">Enter a valid hex value to calculate RGB matches.</p>
-						</article>
-
-						<article class="rounded-2xl border border-orange-100 bg-white p-4">
-							<div class="mb-3 flex items-center justify-between gap-2">
-								<h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">HSL Delta</h3>
-								<span class="text-xs font-medium text-slate-500" x-text="`${resultsHSL.length} rows`"></span>
-							</div>
-							<ul class="grid gap-2">
-								<template x-for="row in resultsHSL" :key="`hsl-${row.name}`">
-									<li class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2">
-										<span class="h-7 shrink-0 rounded-lg border border-slate-200" :class="showCombinedSwatch ? 'w-14' : 'w-7'" :style="resultSwatchStyle(row.hex)" aria-hidden="true"></span>
-										<div class="min-w-0 flex-1">
-											<p class="truncate text-sm font-semibold text-slate-800" x-text="row.name"></p>
-											<p class="text-xs text-slate-500" x-text="row.hex"></p>
-										</div>
-										<span class="text-xs font-semibold text-slate-500" x-text="distanceLabel(row.distance)"></span>
-									</li>
-								</template>
-							</ul>
-							<p x-show="!hasValidInput" class="pt-2 text-sm text-slate-500">Enter a valid hex value to calculate HSL matches.</p>
-						</article>
-
-						<article class="rounded-2xl border border-orange-100 bg-white p-4">
-							<div class="mb-3 flex items-center justify-between gap-2">
-								<h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">LAB Delta</h3>
-								<span class="text-xs font-medium text-slate-500" x-text="`${resultsLAB.length} rows`"></span>
-							</div>
-							<ul class="grid gap-2">
-								<template x-for="row in resultsLAB" :key="`lab-${row.name}`">
-									<li class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2">
-										<span class="h-7 shrink-0 rounded-lg border border-slate-200" :class="showCombinedSwatch ? 'w-14' : 'w-7'" :style="resultSwatchStyle(row.hex)" aria-hidden="true"></span>
-										<div class="min-w-0 flex-1">
-											<p class="truncate text-sm font-semibold text-slate-800" x-text="row.name"></p>
-											<p class="text-xs text-slate-500" x-text="row.hex"></p>
-										</div>
-										<span class="text-xs font-semibold text-slate-500" x-text="distanceLabel(row.distance)"></span>
-									</li>
-								</template>
-							</ul>
-							<p x-show="!hasValidInput" class="pt-2 text-sm text-slate-500">Enter a valid hex value to calculate LAB matches.</p>
-						</article>
+					<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+						<template x-for="(method, index) in selectedMethods" :key="`method-column-${index}`">
+							<article class="rounded-2xl border border-orange-100 bg-white p-4">
+								<div class="mb-3 flex items-end justify-between gap-3">
+									<label class="min-w-0 flex-1">
+										<span class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500" x-text="`Column ${index + 1}`"></span>
+										<select
+											x-model="selectedMethods[index]"
+											:aria-label="`Distance method for column ${index + 1}`"
+											class="w-full rounded-lg border border-orange-200 bg-white px-2 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-accent focus:ring-4 focus:ring-orange-100"
+										>
+											<template x-for="option in methodOptions" :key="option.id">
+												<option :value="option.id" x-text="option.label"></option>
+											</template>
+										</select>
+									</label>
+									<span class="shrink-0 text-xs font-medium text-slate-500" x-text="`${resultsFor(method).length} rows`"></span>
+								</div>
+								<ul class="grid gap-2">
+									<template x-for="row in resultsFor(method)" :key="`${method}-${row.name}`">
+										<li class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2">
+											<span class="h-7 shrink-0 rounded-lg border border-slate-200" :class="showCombinedSwatch ? 'w-14' : 'w-7'" :style="resultSwatchStyle(row.hex)" aria-hidden="true"></span>
+											<div class="min-w-0 flex-1">
+												<p class="truncate text-sm font-semibold text-slate-800" x-text="row.name"></p>
+												<p class="text-xs text-slate-500" x-text="row.hex"></p>
+											</div>
+											<span class="text-xs font-semibold text-slate-500" x-text="distanceLabel(row.distance)"></span>
+										</li>
+									</template>
+								</ul>
+								<p x-show="!hasValidInput" class="pt-2 text-sm text-slate-500" x-text="`Enter a valid hex value to calculate ${methodDefinition(method).label} matches.`"></p>
+							</article>
+						</template>
 					</div>
 				</section>
 			</section>

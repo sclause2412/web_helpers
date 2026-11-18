@@ -6,7 +6,7 @@ The projects in this repository are AI-generated, with more to come.
 
 ## Helpers
 
-- **[Web & Tailwind Color Finder](public/color.php)** — Find the closest CSS named or Tailwind CSS v4 colors for a hex value, using RGB, HSL, and LAB comparisons.
+- **[Web & Tailwind Color Finder](public/color.php)** — Find the closest CSS named or Tailwind CSS v4 colors for a hex value, using RGB, HSL, LAB, CIEDE2000, OKLab, CAM16-UCS, DIN99o, IPT, JzAzBz, or ICtCp comparisons.
 - **[SVG Path Optimizer](public/svg.php)** — Remove unnecessary separators from SVG path data, optionally round numeric values, and preview or copy the result.
 
 ## Usage
