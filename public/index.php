@@ -66,6 +66,13 @@
 						<p class="mt-3 flex-1 text-sm leading-6 text-slate-600">Solve water sort puzzles or find moves that reveal hidden color layers.</p>
 						<span class="mt-6 text-sm font-semibold text-accent">Open puzzle solver &rarr;</span>
 					</a>
+
+					<a href="totp.php" class="group flex flex-col rounded-[1.5rem] border border-orange-100 bg-white/80 p-6 shadow-sm transition hover:border-accent hover:bg-orange-50 focus:outline-none focus:ring-4 focus:ring-orange-100">
+						<span class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Authentication utility</span>
+						<h2 class="mt-3 text-xl font-semibold text-ink">TOTP Tester</h2>
+						<p class="mt-3 flex-1 text-sm leading-6 text-slate-600">Calculate and refresh time-based one-time passwords from a Base32 secret entirely in your browser.</p>
+						<span class="mt-6 text-sm font-semibold text-accent">Open TOTP tester &rarr;</span>
+					</a>
 				</div>
 			</section>
 		</main>

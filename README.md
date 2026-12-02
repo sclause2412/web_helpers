@@ -8,6 +8,7 @@ The projects in this repository are AI-generated, with more to come.
 
 - **[Color Scheme Finder](public/color.php)** — Find the closest colors across nine color palettes, using ten color-distance models.
 - **[Water Sort Puzzle Solver](public/sort.php)** — Solve water sort puzzles or investigate puzzles with hidden color layers.
+- **[TOTP Tester](public/totp.php)** — Calculate and refresh time-based one-time passwords from a Base32 secret entirely in your browser.
 - **[SVG Path Optimizer](public/svg.php)** — Remove unnecessary separators from SVG path data, optionally round numeric values, and preview or copy the result.
 
 ## Usage
