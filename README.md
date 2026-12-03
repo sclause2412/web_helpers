@@ -15,6 +15,10 @@ The projects in this repository are AI-generated, with more to come.
 
 Use a web server to run the tools; PHP files cannot be opened directly as regular files. Set `public/` as the web root, then visit `/` to access the tools from the index.
 
+Shared PHP templates live in `includes/` outside the web root. Deploy this directory alongside `public/`; the PHP process must be able to read it. The TOTP tester remains independent of external resources and retains its restrictive content security policy.
+
+Each page buffers its page-specific head and body content and passes them to `includes/layout.php`, which provides the shared document structure.
+
 ## Local development server
 
 PHP CLI is sufficient to run the tools locally. Each example changes to the repository directory first; `public/` is the web root.

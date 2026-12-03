@@ -1,34 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Water Sort Puzzle Solver</title>
-	<link rel="preconnect" href="https://fonts.bunny.net">
-	<link href="https://fonts.bunny.net/css?family=sora:400,500,600,700" rel="stylesheet" />
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<?php
+$pageTitle = 'Water Sort Puzzle Solver';
+$offline = false;
+$useAlpine = true;
+ob_start();
+?>
 	<script>
-		tailwind.config = {
-			theme: {
-				extend: {
-					fontFamily: {
-						sans: ['Sora', 'sans-serif'],
-					},
-					colors: {
-						canvas: '#f4efe7',
-						ink: '#1f2937',
-						accent: '#c2410c',
-						accentSoft: '#fed7aa',
-						panel: '#fffaf3',
-					},
-					boxShadow: {
-						card: '0 24px 60px rgba(31, 41, 55, 0.12)',
-					},
-				},
-			},
-		};
-
 		const COLOR_PALETTES = {
 			COLOR_1: ['#FFE640', '#682F8E', '#B43A3A', '#55A3E5', '#D98235', '#00E6A7', '#B059C0', '#707070', '#0026CB', '#66AA0D', '#DB687D', '#395210', '#FFAEF4'],
 			COLOR_2: ['#ABE4DE', '#E978A3', '#F6C5E2', '#DA3351', '#B48ABC', '#5B355E', '#BBDB92', '#6CABA2', '#3374A2', '#F5DEBC', '#EEA093', '#B38F5D', '#4C1C00'],
@@ -531,14 +507,12 @@
 			};
 		}
 	</script>
-</head>
-<body class="min-h-screen bg-canvas font-sans text-ink">
-	<div class="relative overflow-hidden">
-		<div class="absolute inset-x-0 top-0 h-64 bg-gradient-to-br from-accentSoft via-transparent to-canvas"></div>
-		<div class="absolute -left-24 top-24 h-56 w-56 rounded-full bg-accent/10 blur-3xl"></div>
-		<div class="absolute -right-16 top-40 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl"></div>
-
+<?php
+$pageHead = ob_get_clean();
+ob_start();
+?>
 		<main class="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" x-data="waterSortSolver()">
+<?php require __DIR__ . '/../includes/back-link.php'; ?>
 			<section class="rounded-[2rem] border border-white/70 bg-panel/90 p-6 shadow-card backdrop-blur sm:p-8 lg:p-10">
 				<div class="mb-8">
 					<p class="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Puzzle Solver</p>
@@ -705,6 +679,6 @@
 				</div>
 			</section>
 		</main>
-	</div>
-</body>
-</html>
+<?php
+$pageContent = ob_get_clean();
+require __DIR__ . '/../includes/layout.php';

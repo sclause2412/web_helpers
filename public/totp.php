@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="referrer" content="no-referrer">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-	<title>TOTP Tester</title>
+<?php
+$pageTitle = 'TOTP Tester';
+$offline = true;
+ob_start();
+?>
 	<style>
 		:root {
 			color-scheme: light;
@@ -98,10 +95,13 @@
 			.panel { padding: 16px; }
 		}
 	</style>
-</head>
-<body>
+<?php
+$pageHead = ob_get_clean();
+ob_start();
+?>
 	<div class="backdrop">
 		<main>
+<?php require __DIR__ . '/../includes/back-link.php'; ?>
 			<section class="card" aria-labelledby="title">
 				<div class="eyebrow">Authentication Tool</div>
 				<h1 id="title">TOTP Tester</h1>
@@ -295,5 +295,6 @@
 			reset();
 		})();
 	</script>
-</body>
-</html>
+<?php
+$pageContent = ob_get_clean();
+require __DIR__ . '/../includes/layout.php';
