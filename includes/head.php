@@ -2,7 +2,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php if ($offline): ?>
 	<meta name="referrer" content="no-referrer">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src <?= !empty($allowLocalConnections) ? "'self'" : "'none'" ?>; form-action 'none'; base-uri 'none'">
 <?php endif; ?>
 	<style>
 		.back-link {

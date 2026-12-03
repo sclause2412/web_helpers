@@ -1,6 +1,11 @@
 <?php
+if (isset($_GET['storage']) && $_GET['storage'] === '1') {
+	require __DIR__ . '/../includes/totp-storage.php';
+}
 $pageTitle = 'TOTP Tester';
 $offline = true;
+$allowLocalConnections = true;
+header('Cache-Control: no-store');
 ob_start();
 ?>
 	<style>
@@ -34,7 +39,7 @@ ob_start();
 		.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 		.panel { padding: 24px; border: 1px solid #ffedd5; border-radius: 24px; background: #ffffffcc; }
 		label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #334155; }
-		input {
+		input, select {
 			width: 100%;
 			padding: 12px 16px;
 			border: 1px solid #fed7aa;
@@ -46,7 +51,7 @@ ob_start();
 			outline: none;
 			box-shadow: 0 1px 2px #0000000d;
 		}
-		input:focus { border-color: #c2410c; box-shadow: 0 0 0 4px #ffedd5; }
+		input:focus, select:focus { border-color: #c2410c; box-shadow: 0 0 0 4px #ffedd5; }
 		.secret { font-family: ui-monospace, monospace; }
 		.hint { margin: 8px 0 20px; font-size: 12px; }
 		.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -110,8 +115,17 @@ ob_start();
 					<section class="panel" aria-labelledby="configuration-title">
 						<h2 id="configuration-title">Configuration</h2>
 						<form id="configuration" autocomplete="off">
+							<label for="saved">Saved Keys</label>
+							<select id="saved">
+								<option value="">Select a saved key</option>
+							</select>
+							<button id="delete" type="button" hidden>Delete Selected Key</button>
+							<p class="hint">Select a saved key to load it.</p>
+							<label for="name">Name</label>
+							<input id="name" type="text" maxlength="200" autocomplete="off">
+							<p class="hint">A name is required only when saving. Saving an existing name replaces its key and settings.</p>
 							<label for="secret">Secret Key / Hash Code (Base32)</label>
-							<input id="secret" class="secret" type="text" placeholder="JBSWY3DPEHPK3PXP" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="secret-hint">
+							<input id="secret" class="secret" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="secret-hint">
 							<p id="secret-hint" class="hint">The Base32 secret from your TOTP setup, not a password or a generated one-time code. Spaces and lowercase letters are allowed.</p>
 							<div class="settings">
 								<div>
@@ -125,6 +139,7 @@ ob_start();
 									<p id="period-hint" class="hint">A positive integer, default: 30.</p>
 								</div>
 							</div>
+							<button id="save" type="button" disabled>Save Key</button>
 							<button id="clear" type="button">Clear Inputs</button>
 						</form>
 					</section>
@@ -137,7 +152,8 @@ ob_start();
 					</section>
 				</div>
 				<p id="error" class="error" role="alert" hidden></p>
-				<p class="privacy">Entirely local: no network requests, cookies, browser storage or external libraries. The secret key stays only in this page's memory. Use test keys whenever possible.</p>
+				<p id="storage-status" class="error" role="status" hidden></p>
+				<p class="privacy">Codes are calculated in your browser. Saving a key sends it to this server, where it is stored unencrypted in a JSON file. Anyone with access to that file or this tool can use saved keys. Use only on a trusted, access-restricted server, preferably with test keys.</p>
 				<noscript><p class="error">Please enable JavaScript to calculate TOTP codes.</p></noscript>
 			</section>
 		</main>
@@ -188,6 +204,11 @@ ob_start();
 		(() => {
 			const form = document.getElementById('configuration');
 			const secret = document.getElementById('secret');
+			const name = document.getElementById('name');
+			const saved = document.getElementById('saved');
+			const saveButton = document.getElementById('save');
+			const deleteButton = document.getElementById('delete');
+			const storageStatus = document.getElementById('storage-status');
 			const digits = document.getElementById('digits');
 			const period = document.getElementById('period');
 			const code = document.getElementById('code');
@@ -198,6 +219,56 @@ ob_start();
 			let configuration = null;
 			let revision = 0;
 			let generatedCounter = null;
+			let savedKeys = [];
+
+			function storageMessage(message) {
+				storageStatus.textContent = message;
+				storageStatus.hidden = !message;
+			}
+
+			async function storageRequest(options = {}) {
+				const response = await fetch('totp.php?storage=1', { cache: 'no-store', ...options });
+				const result = await response.json();
+				if (!response.ok) throw new Error(result.error || 'Storage request failed.');
+				return result;
+			}
+
+			function renderSavedKeys(selected = '') {
+				saved.replaceChildren(new Option('Select a saved key', ''));
+				for (const item of savedKeys) saved.add(new Option(item.name, item.name));
+				saved.value = selected;
+				deleteButton.hidden = !saved.value;
+			}
+
+			async function loadSavedKeys() {
+				try {
+					savedKeys = await storageRequest();
+					renderSavedKeys();
+				} catch (cause) {
+					storageMessage(`Could not load saved keys: ${cause.message}`);
+				} finally {
+					saveButton.disabled = false;
+				}
+			}
+
+			async function changeStorage(action, data) {
+				saveButton.disabled = true;
+				deleteButton.disabled = true;
+				storageMessage('');
+				try {
+					savedKeys = await storageRequest({
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+						body: JSON.stringify({ action, ...data })
+					});
+					renderSavedKeys(action === 'save' ? data.name : '');
+				} catch (cause) {
+					storageMessage(`Could not ${action} key: ${cause.message}`);
+				} finally {
+					saveButton.disabled = false;
+					deleteButton.disabled = false;
+				}
+			}
 
 			function clearOutput() {
 				code.textContent = '------';
@@ -212,6 +283,18 @@ ob_start();
 				error.hidden = false;
 			}
 
+			function readSettings() {
+				const length = Number(digits.value);
+				const seconds = Number(period.value);
+				if (!Number.isInteger(length) || length < 6 || length > 8) {
+					throw new Error('The code length must be an integer between 6 and 8.');
+				}
+				if (!Number.isSafeInteger(seconds) || seconds < 1) {
+					throw new Error('The duration must be a positive, safely representable integer in seconds.');
+				}
+				return { digits: length, period: seconds };
+			}
+
 			async function configure() {
 				const currentRevision = ++revision;
 				key = null;
@@ -222,14 +305,7 @@ ob_start();
 				clearOutput();
 				if (!secret.value.trim()) return;
 				try {
-					const length = Number(digits.value);
-					const seconds = Number(period.value);
-					if (!Number.isInteger(length) || length < 6 || length > 8) {
-						throw new Error('The code length must be an integer between 6 and 8.');
-					}
-					if (!Number.isSafeInteger(seconds) || seconds < 1) {
-						throw new Error('The duration must be a positive, safely representable integer in seconds.');
-					}
+					const settings = readSettings();
 					const bytes = decodeBase32(secret.value);
 					if (!globalThis.crypto?.subtle) {
 						throw new Error('Web Crypto is unavailable. Please open the file directly in a current browser or use HTTPS or localhost.');
@@ -240,7 +316,7 @@ ob_start();
 					);
 					if (currentRevision !== revision) return;
 					key = importedKey;
-					configuration = { digits: length, period: seconds };
+					configuration = settings;
 					update();
 				} catch (cause) {
 					if (currentRevision !== revision) return;
@@ -280,11 +356,42 @@ ob_start();
 			function reset() {
 				form.reset();
 				secret.value = '';
+				deleteButton.hidden = true;
 				configure();
 			}
 
 			form.addEventListener('submit', event => event.preventDefault());
-			form.addEventListener('input', configure);
+			[secret, digits, period].forEach(input => input.addEventListener('input', configure));
+			saved.addEventListener('change', () => {
+				const item = savedKeys.find(entry => entry.name === saved.value);
+				deleteButton.hidden = !item;
+				if (item) {
+					name.value = item.name;
+					secret.value = item.secret;
+					digits.value = item.digits;
+					period.value = item.period;
+					configure();
+				}
+			});
+			saveButton.addEventListener('click', () => {
+				if (!name.value.trim()) {
+					storageMessage('Enter a name before saving the key.');
+					name.focus();
+					return;
+				}
+				try {
+					decodeBase32(secret.value);
+					const settings = readSettings();
+					changeStorage('save', { name: name.value.trim(), secret: secret.value.replace(/\s/g, '').toUpperCase(), ...settings });
+				} catch (cause) {
+					storageMessage(`Could not save key: ${cause.message}`);
+				}
+			});
+			deleteButton.addEventListener('click', () => {
+				if (saved.value && confirm('Delete the selected saved key?')) {
+					changeStorage('delete', { name: saved.value });
+				}
+			});
 			document.getElementById('clear').addEventListener('click', reset);
 			document.addEventListener('visibilitychange', () => {
 				if (!document.hidden) update();
@@ -293,6 +400,7 @@ ob_start();
 			window.addEventListener('pageshow', reset);
 			setInterval(update, 200);
 			reset();
+			loadSavedKeys();
 		})();
 	</script>
 <?php
