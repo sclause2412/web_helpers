@@ -7,6 +7,7 @@ The projects in this repository are AI-generated, with more to come.
 ## Helpers
 
 - **[Color Scheme Finder](color.html)** — Find the closest colors across nine color palettes, using ten color-distance models.
+- **[Water Sort Puzzle Solver](sort.html)** — Solve water sort puzzles or investigate puzzles with hidden color layers.
 - **[SVG Path Optimizer](svg.html)** — Remove unnecessary separators from SVG path data, optionally round numeric values, and preview or copy the result.
 
 ## Usage
