@@ -4,6 +4,16 @@ A small collection of web development helpers—from practical tools to fun expe
 
 The projects in this repository are AI-generated, with more to come.
 
+## Helpers
+
+- **[SVG Path Optimizer](svg.html)** — Remove unnecessary separators from SVG path data, optionally round numeric values, and preview or copy the result.
+
+## Usage
+
+Just run the index.html file or any of the tools directly.
+
+If you want, you can host the tools also on any webserver. Just copy the files to the webroot direcoty (e.g. public) and make sure your server is configured to used index.html as the index page.
+
 ## License
 
 Released under the [GNU General Public License v3.0](./LICENSE).
