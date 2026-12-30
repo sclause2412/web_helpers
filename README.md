@@ -13,6 +13,8 @@ The projects in this repository are AI-generated, with more to come.
 
 ## Usage
 
+Use the online version here: https://sclause2412.github.io/web_helpers/
+
 Just run the index.html file or any of the tools directly.
 
 If you want, you can host the tools also on any webserver. Just copy the files to the webroot direcoty (e.g. public) and make sure your server is configured to used index.html as the index page.
